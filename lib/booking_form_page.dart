@@ -158,7 +158,24 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(_dateError!, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              Text('Guests: ${_guests.round()}'),
+              Row(
+                children: [
+                  const Text('Guests: '),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    transitionBuilder: (child, anim) =>
+                        ScaleTransition(scale: anim, child: child),
+                    child: Text(
+                      '${_guests.round()}',
+                      key: ValueKey(_guests.round()),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               Slider(
                 value: _guests,
                 min: 1,
