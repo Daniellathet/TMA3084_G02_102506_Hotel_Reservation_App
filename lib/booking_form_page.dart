@@ -88,6 +88,32 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF740001), Color(0xFF2A1A12)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFD3A625), width: 2),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(Icons.castle, color: Color(0xFFD3A625), size: 36),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        'The Enchanted Castle Inn\nWhere every stay is magic',
+                        style: TextStyle(
+                          color: Color(0xFFF4E8C8),
+                          fontSize: 18,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: 'Guest name'),
