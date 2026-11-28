@@ -88,29 +88,44 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF740001), Color(0xFF2A1A12)],
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 700),
+                curve: Curves.easeOut,
+                builder: (context, v, child) => Opacity(
+                  opacity: v,
+                  child: Transform.translate(
+                    offset: Offset(0, 20 * (1 - v)),
+                    child: child,
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFD3A625), width: 2),
                 ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.castle, color: Color(0xFFD3A625), size: 36),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        'The Enchanted Castle Inn\nWhere every stay is magic',
-                        style: TextStyle(
-                          color: Color(0xFFF4E8C8),
-                          fontSize: 18,
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF740001), Color(0xFF2A1A12)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFFD3A625),
+                      width: 2,
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.castle, color: Color(0xFFD3A625), size: 36),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          'The Enchanted Castle Inn\nWhere every stay is magic',
+                          style: TextStyle(
+                            color: Color(0xFFF4E8C8),
+                            fontSize: 18,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
