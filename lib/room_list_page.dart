@@ -34,11 +34,17 @@ class _RoomListPageState extends State<RoomListPage> {
         child: Column(
           children: [
             ListTile(
-              leading: const Icon(Icons.event_available),
+              leading: const Icon(
+                Icons.event_available,
+                color: Color(0xFF740001),
+              ),
               title: Text('Check-in ${widget.checkIn}'),
               subtitle: Text('${widget.guests} guests'),
             ),
             ExpansionPanelList(
+              elevation: 2,
+              materialGapSize: 12,
+              dividerColor: Colors.transparent,
               expansionCallback: (index, _) {
                 setState(
                   () => _rooms[index].isExpanded = !_rooms[index].isExpanded,
@@ -47,11 +53,15 @@ class _RoomListPageState extends State<RoomListPage> {
               children: [
                 for (final room in _rooms)
                   ExpansionPanel(
+                    backgroundColor: const Color(0xFFFFF9EA),
                     canTapOnHeader: true,
                     isExpanded: room.isExpanded,
                     headerBuilder: (_, _) => ListTile(
-                      leading: Icon(room.icon),
-                      title: Text(room.name),
+                      leading: Icon(room.icon, color: const Color(0xFF740001)),
+                      title: Text(
+                        room.name,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                     body: Padding(
                       padding: const EdgeInsets.fromLTRB(72, 0, 16, 16),
