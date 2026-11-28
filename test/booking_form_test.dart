@@ -1,112 +1,85 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:hotel_reservation_app/booking_form_page.dart';
+
+Future<void> pumpForm(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const MaterialApp(home: BookingFormPage()));
+}
+
+Finder field(String label) => find.widgetWithText(TextFormField, label);
 
 void main() {
   group('REQ-12: Reserve a room', () {
-    Widget createTestWidget() {
-      return const MaterialApp(home: BookingFormPage());
-    }
-
-    // AC1: Empty form validation
-    testWidgets(
-      'AC1 - displays errors when Reserve is tapped with all fields empty',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createTestWidget());
-
-        await tester.tap(find.text('Reserve'));
-        await tester.pumpAndSettle();
-
-        expect(find.textContaining('name'), findsWidgets);
-        expect(find.textContaining('phone'), findsWidgets);
-        expect(find.textContaining('check-in'), findsWidgets);
-        expect(find.textContaining('policy'), findsWidgets);
-      },
-    );
-
-    // AC2: Phone number validation
-    testWidgets(
-      'AC2 - displays phone error when phone has fewer than 10 digits',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createTestWidget());
-
-        await tester.enterText(find.byType(TextFormField).at(0), 'John Smith');
-
-        await tester.enterText(find.byType(TextFormField).at(1), '123456789');
-
-        await tester.tap(find.text('Reserve'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Use 10 or 11 digits, numbers only'), findsOneWidget);
-      },
-    );
-
-    // AC3: Name validation
-    testWidgets(
-      'AC3 - displays name error when name has fewer than 3 characters',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createTestWidget());
-
-        await tester.enterText(find.byType(TextFormField).at(0), 'Jo');
-
-        await tester.enterText(find.byType(TextFormField).at(1), '0123456789');
-
-        await tester.tap(find.text('Reserve'));
-        await tester.pumpAndSettle();
-
-        expect(
-          find.text('Name must have at least 3 characters'),
-          findsOneWidget,
-        );
-      },
-    );
-
-    // AC4: Successful reservation
-    testWidgets(
-      'AC4 - navigates to Choose Your Room with valid booking details',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createTestWidget());
-
-        await tester.enterText(find.byType(TextFormField).at(0), 'John Smith');
-
-        await tester.enterText(find.byType(TextFormField).at(1), '0123456789');
-
-        // Select a check-in date.
-        // Adjust this finder to match your date picker implementation.
-        await tester.tap(find.byIcon(Icons.calendar_today));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text('OK'));
-        await tester.pumpAndSettle();
-
-        // Accept the booking policy.
-        await tester.tap(find.byType(Checkbox));
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.text('Reserve'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Choose Your Room'), findsOneWidget);
-      },
-    );
-
-    // AC5: Clear name validation error
-    testWidgets('AC5 - removes name error after entering a valid name', (
-      WidgetTester tester,
+    testWidgets('AC1 - empty form shows errors for name, phone, date, policy', (
+      tester,
     ) async {
-      await tester.pumpWidget(createTestWidget());
+      await pumpForm(tester);
+      await tester.tap(find.text('Reserve'));
+      await tester.pump();
 
+      expect(find.text('Please enter your name'), findsOneWidget);
+      expect(find.text('Please enter your phone number'), findsOneWidget);
+      expect(find.text('Choose a check-in date'), findsOneWidget);
+      expect(find.text('Please accept the hotel policy'), findsOneWidget);
+    });
+
+    testWidgets('AC2 - phone with fewer than 10 digits is rejected', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tester.enterText(field('Phone number'), '123456789');
+      await tester.tap(find.text('Reserve'));
+      await tester.pump();
+
+      expect(find.text('Use 10 or 11 digits, numbers only'), findsOneWidget);
+    });
+
+    testWidgets('AC3 - name with fewer than 3 characters is rejected', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tester.enterText(field('Guest name'), 'Jo');
+      await tester.tap(find.text('Reserve'));
+      await tester.pump();
+
+      expect(find.text('Name must have at least 3 characters'), findsOneWidget);
+    });
+
+    testWidgets('AC4 - valid details open the Choose Your Room screen', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tester.enterText(field('Guest name'), 'John Smith');
+      await tester.enterText(field('Phone number'), '0123456789');
+
+      await tester.tap(find.text('Choose check-in date'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('I accept the hotel policy'));
+      await tester.pump();
       await tester.tap(find.text('Reserve'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Name must have at least 3 characters'), findsOneWidget);
+      expect(find.text('Choose Your Room'), findsOneWidget);
+    });
 
-      await tester.enterText(find.byType(TextFormField).at(0), 'John Smith');
+    testWidgets('AC5 - name error disappears when a valid name is typed', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+      await tester.tap(find.text('Reserve'));
+      await tester.pump();
+      expect(find.text('Please enter your name'), findsOneWidget);
 
-      await tester.pumpAndSettle();
+      await tester.enterText(field('Guest name'), 'John Smith');
+      await tester.pump();
 
-      expect(find.text('Name must have at least 3 characters'), findsNothing);
+      expect(find.text('Please enter your name'), findsNothing);
     });
   });
 }
