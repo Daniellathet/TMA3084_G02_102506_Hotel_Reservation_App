@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import 'booking_form_page.dart';
+import 'booking_repository.dart';
 import 'validators.dart';
 
 /// Shows the booking form when signed in, otherwise the login screen.
@@ -18,7 +19,9 @@ class AuthGate extends StatelessWidget {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return snapshot.hasData ? const BookingFormPage() : const AuthPage();
+        return snapshot.hasData
+            ? BookingFormPage(repository: FirestoreBookingRepository())
+            : const AuthPage();
       },
     );
   }
@@ -187,9 +190,9 @@ class _AuthPageState extends State<AuthPage> {
                 onPressed: _busy
                     ? null
                     : () => setState(() {
-                          _isRegister = !_isRegister;
-                          _error = null;
-                        }),
+                        _isRegister = !_isRegister;
+                        _error = null;
+                      }),
                 child: Text(
                   _isRegister
                       ? 'I already have an account'

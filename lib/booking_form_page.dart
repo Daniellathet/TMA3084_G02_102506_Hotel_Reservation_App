@@ -1,12 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'booking_repository.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
 
 class BookingFormPage extends StatefulWidget {
-  const BookingFormPage({super.key});
+  const BookingFormPage({super.key, this.repository});
+
+  final BookingRepository? repository;
 
   @override
   State<BookingFormPage> createState() => _BookingFormPageState();
@@ -47,7 +50,7 @@ class _BookingFormPageState extends State<BookingFormPage> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     final formIsValid = _formKey.currentState!.validate();
     final dateError = validateCheckIn(_checkIn);
     final policyError = validateAgreement(_accepted);
@@ -58,8 +61,28 @@ class _BookingFormPageState extends State<BookingFormPage> {
     if (!formIsValid || dateError != null || policyError != null) return;
 
     final guest = _nameController.text.trim();
+    final checkIn = _checkIn!;
     final checkInText = MaterialLocalizations.of(context)
-        .formatShortDate(_checkIn!);
+        .formatShortDate(checkIn);
+
+    try {
+      await widget.repository?.save(
+        guestName: guest,
+        phone: _phoneController.text.trim(),
+        checkIn: checkIn,
+        guests: _guests.round(),
+        roomType: _room.name,
+        breakfast: _breakfast,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save the booking. Try again.')),
+      );
+      return;
+    }
+    if (!mounted) return;
+
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('Booking saved for $guest')));
     Navigator.push(
