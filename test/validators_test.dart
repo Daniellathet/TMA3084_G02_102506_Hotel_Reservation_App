@@ -17,6 +17,22 @@ void main() {
     );
     test('accepts valid', () => expect(validateName('Ali'), isNull));
   });
+
+  group('validateEmail', () {
+    test(
+      'rejects empty',
+      () => expect(validateEmail(''), 'Please enter your email'),
+    );
+    test(
+      'rejects invalid',
+      () => expect(validateEmail('bad-email'), 'Enter a valid email address'),
+    );
+    test(
+      'accepts valid',
+      () => expect(validateEmail('ali@example.com'), isNull),
+    );
+  });
+
   group('validatePhone', () {
     test(
       'rejects empty',
@@ -38,6 +54,7 @@ void main() {
       () => expect(validatePhone('0123456789'), isNull),
     );
   });
+
   group('others', () {
     test(
       'check-in null',
