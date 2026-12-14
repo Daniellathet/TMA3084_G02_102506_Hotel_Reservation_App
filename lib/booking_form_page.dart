@@ -7,6 +7,7 @@ import 'firebase_ai_service.dart';
 import 'room_list_page.dart';
 import 'room_type.dart';
 import 'validators.dart';
+import 'map_page.dart';
 
 class BookingFormPage extends StatefulWidget {
   const BookingFormPage({super.key, this.repository});
@@ -109,6 +110,14 @@ class _BookingFormPageState extends State<BookingFormPage> {
       appBar: AppBar(
         title: const Text('Book a Room'),
         actions: [
+          IconButton(
+            tooltip: 'Hotel map',
+            icon: const Icon(Icons.map),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => MapPage()),
+            ),
+          ),
           IconButton(
             tooltip: 'Ask the concierge',
             icon: const Icon(Icons.auto_awesome),
