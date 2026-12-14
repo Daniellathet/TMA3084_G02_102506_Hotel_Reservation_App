@@ -52,6 +52,64 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
+  Future<void> _showHotelDetails(Hotel hotel) async {
+    final selectedHotel = await showModalBottomSheet<Hotel>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                hotel.name.isEmpty ? 'Unnamed hotel' : hotel.name,
+                style: Theme.of(sheetContext).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 12),
+              Text('RM ${hotel.price} per night'),
+              const SizedBox(height: 8),
+              Text(
+                'Distance from ${_me == null ? 'FCSIT' : 'your location'}: '
+                '${_hotelDistanceMeters(hotel)} m',
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const Key('selectHotelButton'),
+                  onPressed: () => Navigator.pop(sheetContext, hotel),
+                  child: const Text('Select Hotel'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!mounted || selectedHotel == null) return;
+    setState(() => _selected = selectedHotel);
+    final name = selectedHotel.name.isEmpty
+        ? 'Unnamed hotel'
+        : selectedHotel.name;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$name selected.')),
+    );
+  }
+
+  int _hotelDistanceMeters(Hotel hotel) {
+    final origin = _me ?? fcsit;
+    return (distanceKm(
+              origin.latitude,
+              origin.longitude,
+              hotel.latitude,
+              hotel.longitude,
+            ) *
+            1000)
+        .round();
+  }
+
   Future<void> _locate() async {
     final r = await widget.location.current();
     if (!mounted) return;
@@ -131,7 +189,8 @@ class _MapPageState extends State<MapPage> {
                           child: Tooltip(
                             message: h.name.isEmpty ? 'Hotel' : h.name,
                             child: GestureDetector(
-                              onTap: () => setState(() => _selected = h),
+                              key: Key('hotelMarker-${h.id}'),
+                              onTap: () => _showHotelDetails(h),
                               child: const Icon(
                                 Icons.location_on,
                                 size: 44,
