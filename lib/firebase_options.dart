@@ -62,7 +62,6 @@ class DefaultFirebaseOptions {
     projectId: 'tma3084-hotel-102506',
     storageBucket: 'tma3084-hotel-102506.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBU8q8N0mT0r1OVxW11YGjNzSwhk-RkTHI',
     appId: '1:305028353709:ios:14e8e30509cec511038024',

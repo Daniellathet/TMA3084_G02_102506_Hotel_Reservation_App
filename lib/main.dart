@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-import 'booking_form_page.dart';
+import 'auth_page.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -48,7 +48,7 @@ class HotelApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const BookingFormPage(),
+      home: const AuthGate(),
     );
   }
 }
